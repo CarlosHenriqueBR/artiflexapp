@@ -1,0 +1,98 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color-scheme: dark;
+
+  /* Superfícies */
+  --surface-0: #0e0e0d;
+  --surface-1: #1a1a19;
+  --surface-2: #232322;
+  --line: #383835;
+
+  /* Texto */
+  --text-primary: #ffffff;
+  --text-secondary: #c3c2b7;
+  --text-muted: #8a8a80;
+
+  /* Séries (validadas para fundo escuro) */
+  --series-1: #3987e5;
+  --series-2: #d95926;
+  --series-3: #199e70;
+  --series-4: #c98500;
+  --series-5: #d55181;
+  --series-6: #9085e9;
+
+  --good: #199e70;
+  --warn: #c98500;
+  --bad: #e66767;
+}
+
+html,
+body {
+  background: var(--surface-0);
+  color: var(--text-primary);
+  -webkit-tap-highlight-color: transparent;
+  overscroll-behavior-y: none;
+}
+
+body {
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+/* Números tabulares deixam as colunas de dinheiro alinhadas */
+.tnum {
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: 'tnum';
+}
+
+@layer components {
+  .card {
+    @apply rounded-2xl border border-line bg-surface-1 p-4;
+  }
+  .label {
+    @apply mb-1.5 block text-[13px] font-medium text-ink-secondary;
+  }
+  .input {
+    @apply w-full rounded-xl border border-line bg-surface-2 px-3.5 py-3 text-[16px] text-ink-primary
+           outline-none transition placeholder:text-ink-muted focus:border-series-1;
+  }
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 rounded-xl px-4 py-3 text-[15px] font-semibold
+           transition active:scale-[0.98] disabled:opacity-50 disabled:active:scale-100;
+  }
+  .btn-primary {
+    @apply btn bg-series-1 text-white hover:brightness-110;
+  }
+  .btn-ghost {
+    @apply btn border border-line bg-surface-2 text-ink-secondary hover:text-ink-primary;
+  }
+  .chip {
+    @apply rounded-full border border-line px-3 py-1.5 text-[13px] font-medium text-ink-secondary transition;
+  }
+  .chip-on {
+    @apply border-series-1 bg-series-1/15 text-ink-primary;
+  }
+}
+
+/* Recharts: deixa grade e eixos discretos */
+.recharts-cartesian-grid line {
+  stroke: var(--line);
+}
+.recharts-text {
+  fill: var(--text-muted);
+  font-size: 11px;
+}
+.recharts-surface {
+  overflow: visible;
+}
+
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-thumb {
+  background: #3a3a37;
+  border-radius: 8px;
+}
