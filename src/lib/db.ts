@@ -1,14 +1,45 @@
 import { neon } from '@neondatabase/serverless';
 
-if (!process.env.DATABASE_URL) {
-  // Em build time a Vercel pode não ter a env ainda; só avisamos.
-  console.warn('[db] DATABASE_URL não definida');
-}
-
-export const sql = neon(process.env.DATABASE_URL || 'postgresql://localhost/placeholder');
-
 /** Frete fixo cobrado em toda venda (custo da operação). */
 export const FRETE_FIXO = 30;
+
+type Linhas = Record<string, any>[]; // eslint-disable-line @typescript-eslint/no-explicit-any
+
+type ClienteSQL = {
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  (strings: TemplateStringsArray, ...valores: any[]): Promise<Linhas>;
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  query(texto: string, params?: any[]): Promise<Linhas>;
+};
+
+// A conexão é criada só no primeiro uso real. Isso é essencial:
+// durante o `next build` a Vercel importa todas as rotas, e nesse
+// momento a DATABASE_URL ainda não está disponível. Abrir a conexão
+// no topo do arquivo quebrava o build.
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+let conexao: any = null;
+
+function cliente() {
+  if (conexao) return conexao;
+  const url = process.env.DATABASE_URL;
+  if (!url) {
+    throw new Error(
+      'DATABASE_URL não configurada. Adicione a connection string do Neon nas ' +
+        'variáveis de ambiente da Vercel (Settings → Environment Variables) e faça um novo deploy.',
+    );
+  }
+  conexao = neon(url);
+  return conexao;
+}
+
+export const sql: ClienteSQL = Object.assign(
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  (strings: TemplateStringsArray, ...valores: any[]) => cliente()(strings, ...valores),
+  {
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    query: (texto: string, params?: any[]) => cliente().query(texto, params),
+  },
+) as ClienteSQL;
 
 export const SCHEMA_SQL = [
   `CREATE TABLE IF NOT EXISTS users (

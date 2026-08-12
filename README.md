@@ -35,13 +35,19 @@ git push -u origin main
 
 ### 3. Crie o banco Neon
 
+**Pelo painel da Vercel (mais simples):**
+
 1. No projeto da Vercel: aba **Storage** → **Create Database** → **Neon (Postgres)**.
 2. Escolha a região mais perto do Brasil (`us-east-1` funciona bem).
 3. Clique em **Connect** para ligar o banco ao projeto — a Vercel injeta a
    variável `DATABASE_URL` automaticamente.
 
-Se preferir criar direto em [neon.tech](https://neon.tech), copie a connection
-string e cole manualmente como `DATABASE_URL` no passo seguinte.
+**Pelo MCP do Neon (conversando com a IA):** o projeto já vem com `.mcp.json` e
+`.cursor/mcp.json` apontando para `https://mcp.neon.tech/mcp`, e o schema pronto
+em `db/schema.sql`. O passo a passo está em [`docs/MCP-NEON.md`](docs/MCP-NEON.md).
+
+**Na mão:** crie o projeto em [console.neon.tech](https://console.neon.tech), cole
+`db/schema.sql` no SQL Editor, execute, e copie a connection string **pooled**.
 
 ### 4. Gere as chaves de notificação
 
@@ -81,6 +87,10 @@ Development em todas):
 3. Digite o `SETUP_SECRET` e clique em **Instalar banco**.
    Isso cria as tabelas, cadastra os 6 kits do ARTICUFLEX e o seu usuário admin.
 4. Vá para `/login` e entre com `ADMIN_USER` / `ADMIN_PASSWORD`.
+
+> **Deu algum erro?** Abra `https://seu-projeto.vercel.app/api/health`. Ele diz em
+> português o que falta: variável não configurada, banco fora do ar ou instalação
+> pendente. Quando estiver tudo certo, responde `"pronto": true`.
 
 ### 7. Cadastre os atendentes
 
@@ -188,10 +198,15 @@ celular só funciona pelo domínio da Vercel.
 ## Estrutura
 
 ```
+.mcp.json             MCP do Neon para Claude Code
+.cursor/mcp.json      MCP do Neon para Cursor
+db/schema.sql         schema + kits, para rodar via MCP ou SQL Editor
+docs/MCP-NEON.md      como conectar o banco real pelo MCP
 src/
   app/
     login/            entrada
     instalar/         cria o banco (uma vez)
+    api/health        diagnóstico da instalação
     dashboard/        painel do atendente
     admin/            visão geral, vendas, anúncios, atendentes
     api/              rotas de dados
